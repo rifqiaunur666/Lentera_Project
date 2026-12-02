@@ -1,5 +1,5 @@
 import { ArrowUp, Shield } from 'lucide-react';
-import type { Language } from '../types';
+import type { Language } from '../../types';
 
 interface FooterProps {
   language: Language;

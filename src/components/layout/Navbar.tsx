@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Volume2, VolumeX, Menu, X, ArrowUpRight, Sparkles } from 'lucide-react';
-import { speechService } from '../services/speechService';
+import { Volume2, VolumeX, Menu, X, ArrowUpRight, Sparkles, Mic } from 'lucide-react';
+import { speechService } from '../../services/speechService';
 
 export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -20,6 +20,22 @@ export function Navbar() {
     }
     const el = document.getElementById(id);
     if (el) el.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const routeVoiceCommand = () => {
+    const recognition = speechService.createRecognition((transcript) => {
+      recognition?.stop();
+      const query = transcript.toLowerCase();
+      if (/(hitung uang|kenali uang|cek uang|tambah uang)/.test(query)) {
+        window.dispatchEvent(new CustomEvent('lentera-mode', { detail: 'money' }));
+      } else if (/(cek rambu|rambu lalu lintas|ada rambu apa|baca rambu)/.test(query)) {
+        window.dispatchEvent(new CustomEvent('lentera-mode', { detail: 'sign' }));
+      } else if (/(baca tulisan|baca teks|bacakan ini|baca dokumen)/.test(query)) {
+        window.dispatchEvent(new CustomEvent('lentera-mode', { detail: 'text' }));
+      }
+      window.setTimeout(() => document.getElementById('simulator')?.scrollIntoView({ behavior: 'smooth' }), 50);
+    });
+    recognition?.start();
   };
 
   return (
@@ -95,6 +111,10 @@ export function Navbar() {
             <ArrowUpRight className="w-3.5 h-3.5 opacity-80" />
           </button>
 
+          <button type="button" onClick={routeVoiceCommand} aria-label="Perintah suara untuk membuka fitur uang, rambu, atau baca tulisan" className="hidden sm:inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-teal-700 text-teal-900 text-xs font-bold hover:bg-teal-50">
+            <Mic className="w-4 h-4" /><span>Perintah fitur</span>
+          </button>
+
           {/* Mobile Menu Button */}
           <button
             type="button"
@@ -137,6 +157,14 @@ export function Navbar() {
             className="block w-full text-left py-2 font-semibold text-slate-800"
           >
             Contact
+          </button>
+          <button
+            type="button"
+            onClick={() => { setMobileMenuOpen(false); routeVoiceCommand(); }}
+            className="w-full py-3 rounded-xl border border-teal-700 text-teal-900 font-bold flex items-center justify-center gap-2"
+            aria-label="Perintah suara untuk membuka fitur uang, rambu, atau baca tulisan"
+          >
+            <Mic className="w-4 h-4" /> Perintah fitur suara
           </button>
           <button
             type="button"

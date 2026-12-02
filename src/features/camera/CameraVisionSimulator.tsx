@@ -10,11 +10,14 @@ import {
   Sparkles,
   Layers,
 } from 'lucide-react';
-import { speechService } from '../services/speechService';
-import { visionService, type DetectedObject } from '../services/visionService';
+import { speechService } from '../../services/speechService';
+import { visionService, type DetectedObject } from '../../services/visionService';
+import { AssistiveTools, type AssistiveMode } from './AssistiveTools';
 
 export function CameraVisionSimulator() {
   const [cameraActive, setCameraActive] = useState(false);
+  const [cameraStarting, setCameraStarting] = useState(false);
+  const [cameraError, setCameraError] = useState('');
   const [isListening, setIsListening] = useState(false);
   const [searchTarget, setSearchTarget] = useState('kursi');
   const [inputVal, setInputVal] = useState('');
@@ -25,6 +28,7 @@ export function CameraVisionSimulator() {
   const [modelLoading, setModelLoading] = useState(true);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [isSampleMode, setIsSampleMode] = useState(false);
+  const [assistiveMode, setAssistiveMode] = useState<AssistiveMode>('navigation');
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -32,6 +36,25 @@ export function CameraVisionSimulator() {
   const streamRef = useRef<MediaStream | null>(null);
   const animationFrameRef = useRef<number | null>(null);
   const lastAnnounceTimeRef = useRef<number>(0);
+  const cameraStartLockRef = useRef(false);
+  const mountedRef = useRef(false);
+  const assistiveModeRef = useRef<AssistiveMode>(assistiveMode);
+  const assistiveCommandHandlerRef = useRef<((transcript: string) => void) | null>(null);
+
+  useEffect(() => { assistiveModeRef.current = assistiveMode; }, [assistiveMode]);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+      if (videoRef.current) {
+        videoRef.current.pause();
+        videoRef.current.srcObject = null;
+      }
+    };
+  }, []);
 
   // Exact 6 high-contrast objects for a balanced 3x2 grid (no orphaned chips!)
   const quickObjects = ['Kursi', 'Botol', 'Pintu', 'Tangga', 'Ponsel', 'Orang'];
@@ -103,37 +126,79 @@ export function CameraVisionSimulator() {
 
   // Start Camera
   const startCamera = async () => {
+    if (cameraStartLockRef.current || cameraStarting || cameraActive) return;
+    cameraStartLockRef.current = true;
+    setCameraStarting(true);
+    setCameraError('');
+    speechService.playEarcon('ping');
+    let stream: MediaStream | null = null;
     try {
-      speechService.playEarcon('ping');
-
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        throw new Error('Akses kamera tidak didukung peramban.');
+      if (!navigator.mediaDevices?.getUserMedia) {
+        throw new Error('Browser ini tidak menyediakan akses kamera. Buka situs melalui HTTPS atau localhost.');
+      }
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' }, width: { ideal: 640 }, height: { ideal: 480 } },
+          audio: false,
+        });
+      } catch (firstError) {
+        const name = firstError instanceof DOMException ? firstError.name : '';
+        if (!['OverconstrainedError', 'NotFoundError'].includes(name)) throw firstError;
+        stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
       }
 
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'environment', width: { ideal: 640 }, height: { ideal: 480 } },
-        audio: false,
-      });
+      if (!mountedRef.current) {
+        stream.getTracks().forEach((track) => track.stop());
+        stream = null;
+        return;
+      }
 
+      const video = videoRef.current;
+      if (!video || !stream) throw new Error('Tampilan kamera belum siap. Muat ulang halaman dan coba lagi.');
       streamRef.current = stream;
-
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        videoRef.current.onloadedmetadata = () => {
-          videoRef.current?.play();
-          setCameraActive(true);
-          setIsSampleMode(false);
-          const msg = 'Kamera kacamata aktif. Arahkan ke objek di depan Anda.';
-          setGuidanceMessage(msg);
-          if (soundEnabled) speechService.speak(msg);
-        };
-      }
-    } catch {
-      setIsSampleMode(true);
-      setCameraActive(false);
-      const msg = 'Kamera tidak dapat diakses. Mengaktifkan mode simulasi ruangan.';
+      video.srcObject = stream;
+      await new Promise<void>((resolve, reject) => {
+        if (video.readyState >= HTMLMediaElement.HAVE_METADATA) { resolve(); return; }
+        const timeout = window.setTimeout(() => reject(new Error('Kamera terlalu lama dibuka. Periksa apakah kamera sedang dipakai aplikasi lain.')), 10000);
+        video.onloadedmetadata = () => { window.clearTimeout(timeout); resolve(); };
+        video.onerror = () => { window.clearTimeout(timeout); reject(new Error('Video kamera tidak dapat dimuat.')); };
+      });
+      await video.play();
+      if (!video.videoWidth || !video.videoHeight) throw new Error('Kamera terbuka tetapi belum mengirim gambar. Coba tutup aplikasi lain yang memakai kamera.');
+      setCameraActive(true);
+      setIsSampleMode(false);
+      setCameraError('');
+      const msg = 'Kamera aktif. Arahkan ke objek di depan Anda.';
       setGuidanceMessage(msg);
-      if (soundEnabled) speechService.speak(msg);
+      if (soundEnabled) void speechService.speak(msg);
+    } catch (error) {
+      stream?.getTracks().forEach((track) => track.stop());
+      if (videoRef.current) {
+        videoRef.current.pause();
+        videoRef.current.srcObject = null;
+        videoRef.current.onloadedmetadata = null;
+      }
+      streamRef.current = null;
+      if (mountedRef.current) {
+        setCameraActive(false);
+        setIsSampleMode(false);
+        setDetectedObjects([]);
+      }
+      canvasRef.current?.getContext('2d')?.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
+      const name = error instanceof DOMException ? error.name : '';
+      let message = error instanceof Error ? error.message : 'Kamera gagal dibuka. Periksa izin kamera dan coba lagi.';
+      if (name === 'NotAllowedError' || name === 'PermissionDeniedError') message = 'Izin kamera ditolak. Izinkan kamera untuk situs ini di pengaturan browser, lalu coba lagi.';
+      else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') message = 'Kamera tidak ditemukan. Sambungkan atau pilih kamera yang berfungsi, lalu coba lagi.';
+      else if (name === 'NotReadableError' || name === 'TrackStartError') message = 'Kamera sedang dipakai aplikasi lain atau tidak dapat dibaca. Tutup aplikasi tersebut lalu coba lagi.';
+      else if (name === 'SecurityError') message = 'Browser memblokir kamera. Buka situs menggunakan HTTPS dan izinkan akses kamera.';
+      if (mountedRef.current) {
+        setCameraError(message);
+        setGuidanceMessage(message);
+        if (soundEnabled) void speechService.speak(message);
+      }
+    } finally {
+      cameraStartLockRef.current = false;
+      if (mountedRef.current) setCameraStarting(false);
     }
   };
 
@@ -143,8 +208,16 @@ export function CameraVisionSimulator() {
       streamRef.current.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
     }
+    if (videoRef.current) {
+      videoRef.current.pause();
+      videoRef.current.srcObject = null;
+      videoRef.current.onloadedmetadata = null;
+    }
     setCameraActive(false);
+    setCameraError('');
     setIsSampleMode(false);
+    setDetectedObjects([]);
+    canvasRef.current?.getContext('2d')?.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
   };
 
   // Voice Search Input
@@ -153,11 +226,19 @@ export function CameraVisionSimulator() {
     setIsListening(true);
     setGuidanceMessage('Mendengarkan... Silakan sebutkan objek yang dicari.');
 
-    const rec = speechService.createRecognition(
+    let rec: ReturnType<typeof speechService.createRecognition>;
+    rec = speechService.createRecognition(
       (transcript: string) => {
+        rec?.stop();
         setIsListening(false);
         setInputVal(transcript);
-        executeSearch(transcript);
+        const query = transcript.toLowerCase();
+        const feature = query.match(/hitung uang|kenali uang|cek uang|tambah uang|cek rambu|rambu lalu lintas|ada rambu apa|baca rambu|baca tulisan|baca teks|bacakan ini|baca dokumen/);
+        if (feature) {
+          assistiveCommandHandlerRef.current?.(feature[0]);
+        } else if (assistiveModeRef.current !== 'navigation') {
+          assistiveCommandHandlerRef.current?.(transcript);
+        } else executeSearch(transcript);
       },
       (listening: boolean) => setIsListening(listening),
       () => {
@@ -170,6 +251,23 @@ export function CameraVisionSimulator() {
       rec.start();
     }
   };
+
+  useEffect(() => {
+    const route = (event: Event) => {
+      const requested = (event as CustomEvent<AssistiveMode>).detail;
+      if (requested === 'money' || requested === 'sign' || requested === 'text' || requested === 'navigation') {
+        if (requested === 'navigation') {
+          assistiveModeRef.current = requested;
+          setAssistiveMode(requested);
+        } else {
+          const phrase = requested === 'money' ? 'hitung uang' : requested === 'sign' ? 'cek rambu' : 'baca tulisan';
+          assistiveCommandHandlerRef.current?.(phrase);
+        }
+      }
+    };
+    window.addEventListener('lentera-mode', route);
+    return () => window.removeEventListener('lentera-mode', route);
+  }, []);
 
   // Execute Search Target
   const executeSearch = (query: string) => {
@@ -259,6 +357,10 @@ export function CameraVisionSimulator() {
           // Render clean modern bounding boxes
           const overlay = canvasRef.current;
           if (overlay) {
+            const frameWidth = source instanceof HTMLVideoElement ? source.videoWidth : source.width;
+            const frameHeight = source instanceof HTMLVideoElement ? source.videoHeight : source.height;
+            if (frameWidth && overlay.width !== frameWidth) overlay.width = frameWidth;
+            if (frameHeight && overlay.height !== frameHeight) overlay.height = frameHeight;
             const ctx = overlay.getContext('2d');
             if (ctx) {
               ctx.clearRect(0, 0, overlay.width, overlay.height);
@@ -292,7 +394,7 @@ export function CameraVisionSimulator() {
               });
 
               // Voice announcement for target
-              if (targetMatch && soundEnabled) {
+              if (targetMatch && soundEnabled && assistiveMode === 'navigation') {
                 const now = Date.now();
                 if (now - lastAnnounceTimeRef.current > 5000) {
                   lastAnnounceTimeRef.current = now;
@@ -317,11 +419,7 @@ export function CameraVisionSimulator() {
       isCancelled = true;
       if (animationFrameRef.current) clearTimeout(animationFrameRef.current);
     };
-  }, [cameraActive, isSampleMode, searchTarget, modelLoading, soundEnabled]);
-
-  useEffect(() => {
-    return () => stopCamera();
-  }, []);
+  }, [cameraActive, isSampleMode, searchTarget, modelLoading, soundEnabled, assistiveMode]);
 
   return (
     <div id="simulator" className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 lg:p-10 shadow-sm space-y-8">
@@ -366,10 +464,11 @@ export function CameraVisionSimulator() {
             <button
               type="button"
               onClick={startCamera}
-              className="px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs flex items-center gap-2 cursor-pointer transition-all shadow-sm"
+              disabled={cameraStarting}
+              className="px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs flex items-center gap-2 cursor-pointer transition-all shadow-sm disabled:opacity-60"
             >
               <Camera className="w-4 h-4 text-white" />
-              <span>Nyalakan Kamera</span>
+              <span>{cameraStarting ? 'Membuka Kamera…' : 'Nyalakan Kamera'}</span>
             </button>
           )}
         </div>
@@ -404,7 +503,7 @@ export function CameraVisionSimulator() {
               ref={canvasRef}
               width={640}
               height={480}
-              className="absolute inset-0 w-full h-full pointer-events-none z-10"
+              className="absolute inset-0 w-full h-full object-cover pointer-events-none z-10"
             />
 
             {/* Clean Live Status Tag */}
@@ -423,22 +522,24 @@ export function CameraVisionSimulator() {
                 </div>
                 <div>
                   <h4 className="font-bold text-lg text-white">Kamera Belum Aktif</h4>
-                  <p className="text-xs text-slate-300 mt-1 leading-relaxed">
-                    Nyalakan kamera laptop atau ponsel Anda untuk menguji deteksi rintangan, atau gunakan mode simulasi ruangan.
+                  <p role={cameraError ? 'alert' : undefined} className={`text-xs mt-1 leading-relaxed ${cameraError ? 'text-amber-200' : 'text-slate-300'}`}>
+                    {cameraError || 'Nyalakan kamera laptop atau ponsel Anda untuk menguji deteksi rintangan, atau gunakan mode simulasi ruangan.'}
                   </p>
                 </div>
                 <div className="flex items-center justify-center gap-3 pt-2">
                   <button
                     type="button"
                     onClick={startCamera}
-                    className="px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-600 text-white font-bold text-xs shadow-sm transition-all cursor-pointer"
+                    disabled={cameraStarting}
+                    className="px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-600 text-white font-bold text-xs shadow-sm transition-all cursor-pointer disabled:opacity-60"
                   >
-                    Buka Kamera
+                    {cameraStarting ? 'Membuka…' : 'Buka Kamera'}
                   </button>
                   <button
                     type="button"
                     onClick={() => {
                       setIsSampleMode(true);
+                      setCameraError('');
                       drawSampleScene();
                     }}
                     className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs border border-slate-600 transition-all cursor-pointer flex items-center gap-1.5"
@@ -471,7 +572,7 @@ export function CameraVisionSimulator() {
                 }`}
               >
                 <Mic className="w-5 h-5 text-white" />
-                <span>{isListening ? 'Mendengarkan... Silakan Bicara' : 'Tekan & Bicara (Misal: "Cari Kursi")'}</span>
+                <span>{isListening ? 'Mendengarkan... Silakan Bicara' : assistiveMode === 'navigation' ? 'Tekan & Bicara (misal: "Cari Kursi")' : 'Tekan & Bicara untuk perintah mode ini'}</span>
               </button>
             </div>
 
@@ -590,6 +691,18 @@ export function CameraVisionSimulator() {
               )}
             </div>
           </div>
+
+          <AssistiveTools
+            videoRef={videoRef}
+            cameraOn={cameraActive}
+            detectedObjects={detectedObjects}
+            mode={assistiveMode}
+            onModeChange={(nextMode) => {
+              assistiveModeRef.current = nextMode;
+              setAssistiveMode(nextMode);
+            }}
+            commandHandlerRef={assistiveCommandHandlerRef}
+          />
 
         </div>
 

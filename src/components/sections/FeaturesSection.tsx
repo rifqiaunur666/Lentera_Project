@@ -1,6 +1,6 @@
 import { Sparkles } from 'lucide-react';
-import { CameraVisionSimulator } from './CameraVisionSimulator';
-import { Glasses3DExplorer } from './Glasses3DExplorer';
+import { CameraVisionSimulator } from '../../features/camera/CameraVisionSimulator';
+import { Glasses3DExplorer } from '../visualization/Glasses3DExplorer';
 
 export function FeaturesSection() {
   return (

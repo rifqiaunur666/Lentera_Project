@@ -1,10 +1,10 @@
 import { useLenis } from './hooks/useLenis';
-import { Navbar } from './components/Navbar';
-import { HeroSection } from './components/HeroSection';
-import { AboutSection } from './components/AboutSection';
-import { FeaturesSection } from './components/FeaturesSection';
-import { ContactSection } from './components/ContactSection';
-import { Footer } from './components/Footer';
+import { Navbar } from './components/layout/Navbar';
+import { Footer } from './components/layout/Footer';
+import { HeroSection } from './components/sections/HeroSection';
+import { AboutSection } from './components/sections/AboutSection';
+import { FeaturesSection } from './components/sections/FeaturesSection';
+import { ContactSection } from './components/sections/ContactSection';
 
 export function App() {
   // Initialize Lenis Smooth Scroll for fluid momentum scrolling

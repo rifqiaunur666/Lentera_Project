@@ -1,5 +1,5 @@
 import { ArrowRight, Play, Mic, Eye, Compass, Volume2, Sparkles } from 'lucide-react';
-import { ROW_1_EYES, ROW_2_EYES, ROW_3_EYES } from '../data/eyeImages';
+import { ROW_1_EYES, ROW_2_EYES, ROW_3_EYES } from '../../data/eyeImages';
 
 export function HeroSection() {
   const scrollTo = (id: string) => {
