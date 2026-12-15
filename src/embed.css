@@ -1,0 +1,36 @@
+@import "tailwindcss/theme.css";
+@import "tailwindcss/utilities.css";
+#feature-root {
+  width:100%;
+  min-width:0;
+  font-family:'Plus Jakarta Sans', system-ui, sans-serif;
+  color:#261806;
+}
+#feature-root #simulator { width:100%; max-width:100%; margin:0; }
+#feature-root .glass-panel {
+  background:linear-gradient(135deg,rgba(255,255,255,.86),rgba(255,255,255,.66) 58%,rgba(232,219,201,.38));
+  border:1px solid rgba(255,255,255,.88);
+  box-shadow:0 14px 36px rgba(77,44,0,.09),inset 0 1px 0 rgba(255,255,255,.95);
+  backdrop-filter:blur(20px) saturate(180%);
+  -webkit-backdrop-filter:blur(20px) saturate(180%);
+}
+#feature-root button {
+  position:relative; overflow:hidden;
+  backdrop-filter:blur(16px) saturate(175%);
+  -webkit-backdrop-filter:blur(16px) saturate(175%);
+  border-color:rgba(255,255,255,.8);
+  transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s ease,background .22s ease;
+}
+/* Cursor-following shine removed; static glass styling remains. */
+#feature-root button:hover:not(:disabled) { transform:translateY(-1px); box-shadow:inset 0 1px 0 #fff,0 10px 24px rgba(77,44,0,.12); }
+#feature-root button:active:not(:disabled) { transform:scale(.98); }
+#feature-root .simulator-ui { background:#fff; border-color:#e2e8f0; box-shadow:0 10px 28px rgba(45,36,27,.06); }
+#feature-root .simulator-ui button { -webkit-backdrop-filter:none; backdrop-filter:none; transition:background-color .16s ease,border-color .16s ease,color .16s ease; }
+#feature-root .simulator-ui button::after { display:none; }
+#feature-root .simulator-ui button:hover:not(:disabled) { transform:none; box-shadow:none; }
+#feature-root .simulator-tools { background:transparent; border:0; box-shadow:none; backdrop-filter:none; }
+#feature-root .bg-teal-700 { background-color:#80552f !important; }
+#feature-root .bg-teal-800 { background-color:#684326 !important; }
+#feature-root .text-teal-700,#feature-root .text-teal-800 { color:#80552f !important; }
+#feature-root .bg-teal-50 { background-color:rgba(224,205,180,.32) !important; }
+#feature-root .border-teal-200 { border-color:rgba(160,116,70,.32) !important; }

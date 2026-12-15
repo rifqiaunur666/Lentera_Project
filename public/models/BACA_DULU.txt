@@ -1,0 +1,5 @@
+MASUKKAN MODEL 3D DI SINI
+
+Simpan model kacamata format .glb dengan nama persis: kacamata.glb
+Lokasi: public/models/kacamata.glb
+Viewer akan memuat file ini otomatis saat aplikasi dijalankan.

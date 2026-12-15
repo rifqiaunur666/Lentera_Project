@@ -1,0 +1,10 @@
+{
+  "name": "lentera-gabungan",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Lentera: desain statis (HTML/CSS) + fitur AI Gemini, kamera, suara dan navigasi",
+  "scripts": { "start": "node server.mjs" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "@google/genai": "^3.6.1" }
+}

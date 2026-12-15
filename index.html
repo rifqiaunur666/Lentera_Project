@@ -1,0 +1,1728 @@
+﻿<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lentera — Smart Vision, Independent Living</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inria+Serif:wght@400;700&family=Instrument+Serif&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+    />
+  </head>
+
+  <body>
+    <!-- Three.js: full-page canvas behind everything (background scene) -->
+    <canvas id="three-bg" data-three="background" aria-hidden="true"></canvas>
+
+    <!-- ============ NAV ============ -->
+    <header class="nav" data-anim="nav">
+      <a class="nav__logo" href="#top">Lentera</a>
+      <nav class="nav__pill" aria-label="Navigasi utama">
+        <a href="#about">About</a>
+        <a href="#features">Features</a>
+        <a href="#technology">Technology</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <div class="nav__right">
+        <button
+          type="button"
+          id="nav-speaker-btn"
+          class="nav__icon-btn"
+          aria-pressed="true"
+          aria-label="Suara aktif, klik untuk membisukan"
+          title="Suara Aktif (Klik untuk bisukan)"
+        >
+          <img
+            class="speaker-icon speaker-icon--on"
+            src="assets/0b10c.png"
+            alt=""
+            width="28"
+            height="28"
+          />
+          <svg
+            class="speaker-icon speaker-icon--off"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="22" y1="9" x2="16" y2="15"></line>
+            <line x1="16" y1="9" x2="22" y2="15"></line>
+          </svg>
+        </button>
+        <a class="nav__cta" href="#demo">Get a Demo</a>
+        <button
+          type="button"
+          id="nav-a11y-btn"
+          class="nav__icon-btn"
+          aria-expanded="false"
+          aria-controls="a11y-panel"
+          aria-label="Buka pengaturan aksesibilitas"
+          title="Pengaturan Aksesibilitas"
+        >
+          <img src="assets/84b4e.svg" alt="" width="26" height="26" />
+        </button>
+      </div>
+      <div
+        id="a11y-panel"
+        class="a11y-panel"
+        role="dialog"
+        aria-label="Pengaturan Aksesibilitas"
+        hidden
+      >
+        <div class="a11y-panel__head">
+          <h2>Aksesibilitas</h2>
+          <button
+            type="button"
+            id="a11y-close"
+            class="a11y-close"
+            aria-label="Tutup panel aksesibilitas"
+          >
+            &times;
+          </button>
+        </div>
+        <div class="a11y-group">
+          <span class="a11y-label">Ukuran Teks</span>
+          <div
+            class="a11y-scale-grid"
+            role="group"
+            aria-label="Pilih ukuran teks"
+          >
+            <button
+              type="button"
+              class="a11y-opt"
+              data-a11y-scale="0.92"
+              aria-pressed="false"
+            >
+              92%
+            </button>
+            <button
+              type="button"
+              class="a11y-opt is-active"
+              data-a11y-scale="1"
+              aria-pressed="true"
+            >
+              100%
+            </button>
+            <button
+              type="button"
+              class="a11y-opt"
+              data-a11y-scale="1.12"
+              aria-pressed="false"
+            >
+              112%
+            </button>
+            <button
+              type="button"
+              class="a11y-opt"
+              data-a11y-scale="1.24"
+              aria-pressed="false"
+            >
+              124%
+            </button>
+          </div>
+        </div>
+        <div class="a11y-group">
+          <span class="a11y-label">Tampilan &amp; Kenyamanan Baca</span>
+          <div class="a11y-toggle-list">
+            <button
+              type="button"
+              class="a11y-toggle"
+              data-a11y-toggle="contrast"
+              data-a11y-label="Kontras tinggi"
+              aria-pressed="false"
+            >
+              Kontras Tinggi
+            </button>
+            <button
+              type="button"
+              class="a11y-toggle"
+              data-a11y-toggle="grayscale"
+              data-a11y-label="Skala abu-abu"
+              aria-pressed="false"
+            >
+              Grayscale
+            </button>
+            <button
+              type="button"
+              class="a11y-toggle"
+              data-a11y-toggle="spacing"
+              data-a11y-label="Spasi teks lebar"
+              aria-pressed="false"
+            >
+              Spasi Baca Ramah
+            </button>
+            <button
+              type="button"
+              class="a11y-toggle"
+              data-a11y-toggle="reduceMotion"
+              data-a11y-label="Kurangi animasi"
+              aria-pressed="false"
+            >
+              Kurangi Animasi
+            </button>
+          </div>
+        </div>
+        <div class="a11y-panel__foot">
+          <button type="button" id="a11y-reset" class="a11y-reset">
+            Reset Pengaturan
+          </button>
+        </div>
+        <p id="a11y-live" class="sr-only" aria-live="polite"></p>
+      </div>
+    </header>
+    <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+    <main id="top">
+      <!-- ============ HERO ============ -->
+      <section class="hero" id="about" data-anim="hero">
+        <img
+          class="blob blob--hero"
+          src="assets/59d78.svg"
+          alt=""
+          aria-hidden="true"
+        />
+
+        <div class="strips" data-anim="strips">
+          <div class="strip" data-dir="left" data-speed="1">
+            <div class="strip__track">
+              <figure class="tile" style="--w: 618px">
+                <img src="assets/b3582.png" alt="" class="fill" />
+              </figure>
+              <figure class="tile" style="--w: 559px">
+                <img
+                  src="assets/ea30b.png"
+                  alt=""
+                  class="crop"
+                  style="--h: 210.61%; --t: -33.84%"
+                />
+              </figure>
+              <figure class="tile" style="--w: 595px">
+                <img
+                  src="assets/92a4c.png"
+                  alt=""
+                  class="crop"
+                  style="--h: 156.24%; --t: -27.93%"
+                />
+              </figure>
+              <figure class="tile" style="--w: 618px" aria-hidden="true">
+                <img src="assets/b3582.png" alt="" class="fill" />
+              </figure>
+              <figure class="tile" style="--w: 559px" aria-hidden="true">
+                <img
+                  src="assets/ea30b.png"
+                  alt=""
+                  class="crop"
+                  style="--h: 210.61%; --t: -33.84%"
+                />
+              </figure>
+              <figure class="tile" style="--w: 595px" aria-hidden="true">
+                <img
+                  src="assets/92a4c.png"
+                  alt=""
+                  class="crop"
+                  style="--h: 156.24%; --t: -27.93%"
+                />
+              </figure>
+            </div>
+          </div>
+          <div class="strip" data-dir="right" data-speed="0.8">
+            <div class="strip__track">
+              <figure class="tile" style="--w: 559px">
+                <img
+                  src="assets/ea30b.png"
+                  alt=""
+                  class="crop"
+                  style="--h: 210.61%; --t: -33.84%"
+                />
+              </figure>
+              <figure class="tile" style="--w: 595px">
+                <img
+                  src="assets/92a4c.png"
+                  alt=""
+                  class="crop"
+                  style="--h: 156.24%; --t: -27.93%"
+                />
+              </figure>
+              <figure class="tile" style="--w: 631px">
+                <img
+                  src="assets/e588a.png"
+                  alt=""
+                  class="crop"
+                  style="--h: 422.84%; --t: -84.48%"
+                />
+              </figure>
+              <figure class="tile" style="--w: 559px" aria-hidden="true">
+                <img
+                  src="assets/ea30b.png"
+                  alt=""
+                  class="crop"
+                  style="--h: 210.61%; --t: -33.84%"
+                />
+              </figure>
+              <figure class="tile" style="--w: 595px" aria-hidden="true">
+                <img
+                  src="assets/92a4c.png"
+                  alt=""
+                  class="crop"
+                  style="--h: 156.24%; --t: -27.93%"
+                />
+              </figure>
+              <figure class="tile" style="--w: 631px" aria-hidden="true">
+                <img
+                  src="assets/e588a.png"
+                  alt=""
+                  class="crop"
+                  style="--h: 422.84%; --t: -84.48%"
+                />
+              </figure>
+            </div>
+          </div>
+          <div class="strip" data-dir="left" data-speed="1.2">
+            <div class="strip__track">
+              <figure class="tile" style="--w: 548px">
+                <img
+                  src="assets/65196.png"
+                  alt=""
+                  class="crop"
+                  style="--h: 183.66%; --t: -31.68%"
+                />
+              </figure>
+              <figure class="tile" style="--w: 615px">
+                <img
+                  src="assets/aee4a.png"
+                  alt=""
+                  class="crop"
+                  style="--h: 157.38%; --t: -0.08%"
+                />
+              </figure>
+              <figure class="tile" style="--w: 540px">
+                <img
+                  src="assets/085f4.png"
+                  alt=""
+                  class="crop"
+                  style="--h: 152.68%; --t: -23.9%"
+                />
+              </figure>
+              <figure class="tile" style="--w: 548px" aria-hidden="true">
+                <img
+                  src="assets/65196.png"
+                  alt=""
+                  class="crop"
+                  style="--h: 183.66%; --t: -31.68%"
+                />
+              </figure>
+              <figure class="tile" style="--w: 615px" aria-hidden="true">
+                <img
+                  src="assets/aee4a.png"
+                  alt=""
+                  class="crop"
+                  style="--h: 157.38%; --t: -0.08%"
+                />
+              </figure>
+              <figure class="tile" style="--w: 540px" aria-hidden="true">
+                <img
+                  src="assets/085f4.png"
+                  alt=""
+                  class="crop"
+                  style="--h: 152.68%; --t: -23.9%"
+                />
+              </figure>
+            </div>
+          </div>
+        </div>
+
+        <h1 class="hero__title" data-anim="hero-title">
+          <span class="hero__line hero__line--1">A New Perspective</span>
+          <span class="hero__line hero__line--2">A Better Life</span>
+        </h1>
+      </section>
+
+      <!-- ============ MASALAH / STATISTIK ============ -->
+      <section class="problem" data-anim="problem">
+        <img
+          class="blob blob--problem"
+          src="assets/496eb.svg"
+          alt=""
+          aria-hidden="true"
+        />
+        <h2 class="h-serif">
+          Dunia Terus Bergerak, Namun Jutaan Orang Kehilangan Arah.
+        </h2>
+        <p class="lead">
+          Gangguan penglihatan bukan sekadar masalah medis, melainkan hambatan
+          kemandirian. Fakta di lapangan menunjukkan masih lebarnya jurang akses
+          terhadap layanan dan alat bantu penglihatan yang layak.
+        </p>
+
+        <div class="stats">
+          <article class="stat" data-anim="stat">
+            <p class="stat__num stat__num--sm">2,2 Miliar+</p>
+            <p class="stat__label">Jiwa di Dunia</p>
+            <p class="stat__text">
+              Hidup dengan gangguan penglihatan di seluruh dunia.
+            </p>
+          </article>
+          <article class="stat" data-anim="stat">
+            <p class="stat__num">3%</p>
+            <p class="stat__label">Penduduk Lansia Indonesia</p>
+            <p class="stat__text">
+              Mengalami kebutaan pada usia 50 tahun ke atas, dengan 81% kasus
+              disebabkan oleh katarak.
+            </p>
+          </article>
+          <article class="stat" data-anim="stat">
+            <p class="stat__num">36%</p>
+            <p class="stat__label">Hanya Terlayani</p>
+            <p class="stat__text">
+              Penderita kelainan refraksi yang mendapatkan koreksi kacamata yang
+              tepat.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============ PRODUK: SMART VISION ============ -->
+      <section class="product" id="features" data-anim="product">
+        <img
+          class="blob blob--star-l"
+          src="assets/1ee74.svg"
+          alt=""
+          aria-hidden="true"
+        />
+        <img
+          class="blob blob--star-r"
+          src="assets/65340.svg"
+          alt=""
+          aria-hidden="true"
+        />
+
+        <div class="product__grid">
+          <span class="word word--smart" data-anim="word">Smart</span>
+          <span class="word word--vision" data-anim="word">Vision</span>
+
+          <div class="glasses" data-three="glasses" data-anim="glasses">
+            <div
+              id="viewer"
+              class="glasses__viewer"
+              aria-label="Model 3D kacamata pintar Lentera"
+            >
+              <div class="glasses__hint">
+                Geser untuk memutar &bull; Scroll / cubit untuk zoom
+              </div>
+              <div class="glasses__panel">
+                <button
+                  type="button"
+                  class="warna is-active"
+                  data-warna="#14213d"
+                  style="background: #14213d"
+                  aria-label="Biru dongker"
+                ></button>
+                <button
+                  type="button"
+                  class="warna"
+                  data-warna="#0b0b0d"
+                  style="background: #0b0b0d"
+                  aria-label="Hitam"
+                ></button>
+                <button
+                  type="button"
+                  class="warna"
+                  data-warna="#6b1f2a"
+                  style="background: #6b1f2a"
+                  aria-label="Marun"
+                ></button>
+                <button type="button" id="putar">Jeda</button>
+                <button type="button" id="reset">Reset</button>
+              </div>
+            </div>
+
+            <div
+              class="glasses__callouts"
+              aria-label="Detail fitur frame kacamata"
+            >
+              <span
+                class="frame-pin frame-pin--left"
+                id="pin-left"
+                aria-hidden="true"
+              ></span>
+              <span
+                class="frame-pin frame-pin--right"
+                id="pin-right"
+                aria-hidden="true"
+              ></span>
+
+              <aside
+                class="callout callout--voice glasses-popup glasses-popup--left"
+                data-anim="callout"
+              >
+                <span class="glasses-popup__tag"
+                  >Frame Kiri &bull; Audio Spasial</span
+                >
+                <h3>AI Voice Assistant</h3>
+                <p>
+                  Deteksi rintangan dan tangga secara real-time melalui kamera
+                  pintar.
+                </p>
+              </aside>
+
+              <figure
+                class="callout callout--photo feature-camera glasses-popup glasses-popup--right"
+                data-anim="callout"
+              >
+                <video
+                  id="feature-camera-video"
+                  autoplay
+                  playsinline
+                  muted
+                  aria-label="Pratinjau kamera langsung"
+                ></video>
+                <div class="feature-camera__hud">
+                  <span
+                    ><i id="feature-camera-dot"></i
+                    ><span id="feature-camera-status">Kamera siaga</span></span
+                  ><button
+                    type="button"
+                    id="feature-camera-toggle"
+                    aria-pressed="false"
+                  >
+                    Aktifkan kamera
+                  </button>
+                </div>
+                <p
+                  id="feature-camera-message"
+                  class="feature-camera__message"
+                  role="status"
+                >
+                  Pratinjau kamera real-time untuk fitur Lentera.
+                </p>
+                <span
+                  class="feature-camera__corner feature-camera__corner--tl"
+                ></span
+                ><span
+                  class="feature-camera__corner feature-camera__corner--tr"
+                ></span>
+                <span
+                  class="feature-camera__corner feature-camera__corner--bl"
+                ></span
+                ><span
+                  class="feature-camera__corner feature-camera__corner--br"
+                ></span>
+              </figure>
+            </div>
+          </div>
+
+          <span class="word word--independent" data-anim="word"
+            >Independent</span
+          >
+          <span class="word word--living" data-anim="word">Living</span>
+        </div>
+      </section>
+
+      <!-- ============ PANGGUNG 3D / PENGENALAN LENTERA ============ -->
+      <section class="stage" aria-label="Ringkasan kacamata pintar Lentera">
+        <div class="stage__box" id="three-stage" data-three="stage">
+          <div class="stage__wrap">
+            <div class="stage__card" data-anim="stage-card">
+              <p>
+                Kacamata pintar
+                <span class="stage__brand">Lentera</span> dirancang khusus
+                sebagai alat bantu komplementer cerdas. Perangkat ini memproses
+                dunia visual di depan mata pengguna melalui computer vision
+                real-time dan mengartikannya secara instan lewat instruksi suara
+                Bahasa Indonesia, tanpa menyumbat pendengaran alami pengguna.
+              </p>
+            </div>
+
+            <div class="chip chip--tl" data-anim="chip">
+              <span class="chip__dot" aria-hidden="true"></span>
+              <span class="chip__line" aria-hidden="true"></span>
+              <span class="chip__reveal">
+                <button
+                  type="button"
+                  class="chip__btn"
+                  aria-expanded="false"
+                  aria-describedby="tip-codesign"
+                >
+                  <img src="assets/f3463.png" alt="" width="24" height="24" />
+                  <span>Prinsip Co-Design</span>
+                </button>
+              </span>
+              <div id="tip-codesign" class="chip__tooltip" role="tooltip">
+                <strong>Prinsip Co-Design</strong>
+                <p>
+                  Dikembangkan bersama komunitas tunanetra dan low-vision agar
+                  ergonomi, fitur, serta perintah suara sesuai kebutuhan nyata
+                  di lapangan.
+                </p>
+              </div>
+            </div>
+
+            <div class="chip chip--bl" data-anim="chip">
+              <span class="chip__dot" aria-hidden="true"></span>
+              <span class="chip__line" aria-hidden="true"></span>
+              <span class="chip__reveal">
+                <button
+                  type="button"
+                  class="chip__btn"
+                  aria-expanded="false"
+                  aria-describedby="tip-privasi"
+                >
+                  <img src="assets/b5dc1.png" alt="" width="24" height="24" />
+                  <span>Privasi Terjaga</span>
+                </button>
+              </span>
+              <div id="tip-privasi" class="chip__tooltip" role="tooltip">
+                <strong>Privasi Terjaga</strong>
+                <p>
+                  Pemrosesan visual dilakukan secara lokal dan real-time tanpa
+                  menyimpan atau membagikan rekaman kamera ke pihak luar.
+                </p>
+              </div>
+            </div>
+
+            <div class="chip chip--br" data-anim="chip">
+              <span class="chip__dot" aria-hidden="true"></span>
+              <span class="chip__line" aria-hidden="true"></span>
+              <span class="chip__reveal">
+                <button
+                  type="button"
+                  class="chip__btn"
+                  aria-expanded="false"
+                  aria-describedby="tip-audio"
+                >
+                  <img src="assets/72623.png" alt="" width="24" height="24" />
+                  <span>Audio Spasial Nyaman</span>
+                </button>
+              </span>
+              <div id="tip-audio" class="chip__tooltip" role="tooltip">
+                <strong>Audio Spasial Nyaman</strong>
+                <p>
+                  Instruksi suara Bahasa Indonesia yang jernih dengan petunjuk
+                  arah spasial, tanpa menyumbat pendengaran alami pengguna.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 4 LANGKAH ============ -->
+      <section class="steps" data-anim="steps">
+        <h2 class="h-serif h-serif--brown">
+          Empat Langkah Sederhana Menuju Mobilitas Aman
+        </h2>
+        <ol class="steps__list">
+          <li class="step" data-anim="step">
+            <span class="step__no">1</span>
+            <h3>Ucapkan Tujuan/Benda</h3>
+            <p>
+              Pengguna menyebutkan objek yang ingin dicari melalui perintah
+              suara alami.
+            </p>
+          </li>
+          <li class="step" data-anim="step">
+            <span class="step__no">2</span>
+            <h3>Deteksi Kamera Real-Time (YOLO)</h3>
+            <p>
+              Kamera pintar memindai lingkungan sekitar dan mengenali rintangan
+              secara instan.
+            </p>
+          </li>
+          <li class="step" data-anim="step">
+            <span class="step__no">3</span>
+            <h3>Analisis Posisi &amp; Jarak</h3>
+            <p>
+              Sistem menghitung posisi spasial (kiri, tengah, kanan) serta
+              perkiraan jarak aman.
+            </p>
+          </li>
+          <li class="step" data-anim="step">
+            <span class="step__no">4</span>
+            <h3>Panduan Suara AI Assistant</h3>
+            <p>
+              Asisten suara membimbing langkah pengguna dengan instruksi audio
+              yang jernih.
+            </p>
+          </li>
+        </ol>
+      </section>
+
+      <!-- ============ DEMO ============ -->
+      <section class="demo" id="demo" data-anim="demo">
+        <div class="demo__shot" data-anim="demo-shot">
+          <div class="camera-stage">
+            <img
+              id="camera-preview-img"
+              src="assets/9b718.png"
+              alt="Pratinjau kamera deteksi objek"
+            />
+            <video id="camera-video" autoplay playsinline muted hidden></video>
+            <canvas
+              id="sim-canvas"
+              aria-label="Simulasi ruangan Lentera"
+              hidden
+            ></canvas>
+            <canvas id="camera-overlay" aria-hidden="true"></canvas>
+
+            <div class="camera-hud">
+              <span class="camera-badge">
+                <span
+                  id="camera-status-dot"
+                  class="camera-dot"
+                  aria-hidden="true"
+                ></span>
+                <span id="camera-status">Kamera Siaga</span>
+              </span>
+              <div class="camera-hud__actions">
+                <button
+                  type="button"
+                  id="btn-camera-switch"
+                  class="camera-pill-btn"
+                  disabled
+                >
+                  Ke Kamera Depan
+                </button>
+                <button
+                  type="button"
+                  id="btn-sound-toggle"
+                  class="camera-pill-btn"
+                  aria-pressed="true"
+                >
+                  <svg
+                    class="hud-speaker hud-speaker--on"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <polygon
+                      points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"
+                    ></polygon>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                  </svg>
+                  <svg
+                    class="hud-speaker hud-speaker--off"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <polygon
+                      points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"
+                    ></polygon>
+                    <line x1="22" y1="9" x2="16" y2="15"></line>
+                    <line x1="16" y1="9" x2="22" y2="15"></line>
+                  </svg>
+                  <span class="sound-label">Suara Aktif</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="camera-standby" class="camera-standby">
+              <div class="camera-standby__card">
+                <h4>Kamera Belum Aktif</h4>
+                <p id="camera-message">
+                  Nyalakan kamera perangkat untuk mendeteksi objek nyata, atau
+                  gunakan simulasi ruangan.
+                </p>
+                <div class="camera-standby__actions">
+                  <button type="button" id="btn-camera-start">
+                    Buka Kamera
+                  </button>
+                  <button type="button" id="btn-camera-sim">
+                    Coba Simulasi
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="voice" data-anim="voice">
+          <div class="voice__head"><span>Voice Assistant</span></div>
+          <h3 class="voice__sub">Simulasi Kacamata &amp; Asisten Suara</h3>
+          <hr />
+
+          <div class="voice__step">
+            <span class="voice__step-label"
+              >Langkah 1 — Perintah Pencarian</span
+            >
+            <button
+              type="button"
+              id="btn-voice-mic"
+              class="voice__mic-full"
+              aria-label="Tekan dan ucapkan objek yang dicari"
+            >
+              Tekan &amp; Bicara (misal: "Cari Kursi")
+            </button>
+
+            <div class="quick-wrap">
+              <span class="voice__mini-label">Pilih Cepat Objek:</span>
+              <div
+                class="quick-targets"
+                role="group"
+                aria-label="Pilih cepat target objek"
+              >
+                <button
+                  type="button"
+                  class="quick-target-btn is-active"
+                  data-target="Kursi"
+                  aria-pressed="true"
+                >
+                  Kursi
+                </button>
+                <button
+                  type="button"
+                  class="quick-target-btn"
+                  data-target="Botol"
+                  aria-pressed="false"
+                >
+                  Botol
+                </button>
+                <button
+                  type="button"
+                  class="quick-target-btn"
+                  data-target="Pintu"
+                  aria-pressed="false"
+                >
+                  Pintu
+                </button>
+                <button
+                  type="button"
+                  class="quick-target-btn"
+                  data-target="Tangga"
+                  aria-pressed="false"
+                >
+                  Tangga
+                </button>
+                <button
+                  type="button"
+                  class="quick-target-btn"
+                  data-target="Ponsel"
+                  aria-pressed="false"
+                >
+                  Ponsel
+                </button>
+                <button
+                  type="button"
+                  class="quick-target-btn"
+                  data-target="Orang"
+                  aria-pressed="false"
+                >
+                  Orang
+                </button>
+              </div>
+            </div>
+
+            <form id="voice-search-form" class="voice__search">
+              <input
+                type="text"
+                id="voice-search-input"
+                placeholder="Atau ketik nama objek di sini..."
+                aria-label="Ketik nama objek yang ingin dicari"
+              />
+              <button type="submit">Cari</button>
+            </form>
+          </div>
+
+          <div class="voice__answer" aria-live="polite">
+            <div class="voice__answer-head">
+              <span class="voice__step-label"
+                >Langkah 2 — Panduan Arah Suara</span
+              >
+              <button
+                type="button"
+                id="btn-repeat-guide"
+                class="voice__mini-btn"
+                title="Dengarkan ulang panduan suara"
+              >
+                Ulangi Suara
+              </button>
+            </div>
+            <p id="voice-guidance-quote" class="voice__quote">
+              “Tekan tombol bicara untuk menyebutkan objek yang dicari, atau
+              pilih salah satu objek di bawah.”
+            </p>
+            <p id="voice-transcript" class="voice__bubble">
+              “Carikan saya kursi”
+            </p>
+          </div>
+
+          <div class="voice__step">
+            <div class="voice__detected-head">
+              <span class="voice__step-label"
+                >Langkah 3 — Objek Terdeteksi (<span id="detected-count">0</span
+                >)</span
+              >
+              <span class="voice__target-pill"
+                >Target: <strong id="active-target-label">KURSI</strong></span
+              >
+            </div>
+            <div id="detected-list" class="detected-list" aria-live="polite">
+              <div class="detected-empty">
+                Belum ada objek terdeteksi di dalam bingkai kamera.
+              </div>
+            </div>
+          </div>
+
+          <div class="voice__step">
+            <span class="voice__step-label">Fitur Kamera Tambahan</span>
+            <div class="mode-grid" role="group" aria-label="Pilih mode kamera">
+              <button
+                type="button"
+                class="mode-btn is-active"
+                data-mode="navigation"
+                aria-pressed="true"
+              >
+                Deteksi Objek
+              </button>
+              <button
+                type="button"
+                class="mode-btn"
+                data-mode="money"
+                aria-pressed="false"
+              >
+                Hitung Uang
+              </button>
+              <button
+                type="button"
+                class="mode-btn"
+                data-mode="sign"
+                aria-pressed="false"
+              >
+                Cek Rambu
+              </button>
+              <button
+                type="button"
+                class="mode-btn"
+                data-mode="text"
+                aria-pressed="false"
+              >
+                Baca Tulisan
+              </button>
+            </div>
+
+            <div id="mode-panel" class="mode-panel" hidden>
+              <div class="mode-panel__head">
+                <strong id="mode-panel-title">Mode Fitur</strong>
+                <button
+                  type="button"
+                  id="btn-mode-speak"
+                  class="voice__mini-btn"
+                >
+                  Putar Status
+                </button>
+              </div>
+              <p
+                id="mode-status"
+                class="mode-panel__status"
+                role="status"
+                aria-live="polite"
+              >
+                Pilih mode fitur atau gunakan tombol bicara di atas.
+              </p>
+              <div class="mode-panel__actions">
+                <button type="button" id="btn-mode-scan" class="mode-scan-btn">
+                  Pindai Sekarang
+                </button>
+                <div id="money-actions" class="money-actions" hidden>
+                  <button
+                    type="button"
+                    id="btn-money-total"
+                    class="voice__mini-btn"
+                  >
+                    Total
+                  </button>
+                  <button
+                    type="button"
+                    id="btn-money-next"
+                    class="voice__mini-btn"
+                  >
+                    Lanjut / Tambah Lagi
+                  </button>
+                  <button
+                    type="button"
+                    id="btn-money-undo"
+                    class="voice__mini-btn"
+                  >
+                    Hapus Terakhir
+                  </button>
+                  <button
+                    type="button"
+                    id="btn-money-reset"
+                    class="voice__mini-btn"
+                  >
+                    Reset Hitungan
+                  </button>
+                </div>
+              </div>
+              <div id="mode-output" class="mode-output"></div>
+            </div>
+          </div>
+
+          <div class="voice__step route-panel">
+            <span class="voice__step-label">Navigasi Rute GPS</span>
+            <div class="route-panel__head">
+              <span id="route-gps-status" class="route-pill"
+                >GPS belum aktif — tekan tombol GPS</span
+              >
+              <button
+                type="button"
+                id="route-gps-btn"
+                class="voice__mini-btn"
+                aria-label="Perbarui posisi GPS"
+              >
+                GPS
+              </button>
+            </div>
+            <form id="route-form" class="voice__search">
+              <input
+                type="text"
+                id="route-input"
+                placeholder="Ketik tujuan (mis. Stasiun Gubeng)..."
+                aria-label="Tujuan navigasi"
+              />
+              <button type="submit" id="route-go">Cari Rute</button>
+            </form>
+            <p class="mode-note">Atau ucapkan: “Navigasikan saya ke …”</p>
+            <div id="route-candidates" class="route-candidates"></div>
+            <p id="route-error" class="route-error" role="alert" hidden></p>
+            <div
+              id="route-map"
+              class="route-map"
+              aria-label="Peta rute navigasi"
+            ></div>
+            <div id="route-steps" class="mode-panel route-steps" hidden>
+              <div class="route-steps__meta">
+                <span id="route-summary"></span><span id="route-counter"></span>
+              </div>
+              <p
+                id="route-step-text"
+                class="mode-panel__status"
+                aria-live="polite"
+              ></p>
+              <div class="route-steps__actions">
+                <button type="button" id="route-speak" class="voice__mini-btn">
+                  Bacakan Arah
+                </button>
+                <button type="button" id="route-sim" class="voice__mini-btn">
+                  Simulasi Langkah
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="voice__actions">
+            <button type="button" id="btn-camera-toggle" aria-pressed="false">
+              Akses Kamera
+            </button>
+            <button type="button" id="btn-repeat-guide-main">
+              Ulangi Panduan
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ PERBANDINGAN KOMPETITOR ============ -->
+      <section class="compare" data-anim="compare">
+        <h2 class="h-serif">Perbandingan Kompetitor</h2>
+        <div class="table-wrap">
+          <table class="cmp">
+            <thead>
+              <tr>
+                <th scope="col">Fitur</th>
+                <th scope="col">Ruparelia dkk.<small>(2025)</small></th>
+                <th scope="col">NyxAId UNAIR<small>(2026)</small></th>
+                <th scope="col">MagicEye<small>(2023)</small></th>
+                <th scope="col">Azahra dkk.<small>(2024)</small></th>
+                <th scope="col" class="us">Lentera<small>(usulan)</small></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Berbentuk kacamata</th>
+                <td class="no">–</td>
+                <td>✓</td>
+                <td class="no">–</td>
+                <td>✓</td>
+                <td class="us">✓</td>
+              </tr>
+              <tr>
+                <th scope="row">Deteksi rintangan/objek</th>
+                <td>✓</td>
+                <td class="no">–</td>
+                <td>✓</td>
+                <td class="no">–</td>
+                <td class="us">✓</td>
+              </tr>
+              <tr>
+                <th scope="row">Panduan arah/navigasi</th>
+                <td class="no">–</td>
+                <td class="no">–</td>
+                <td>✓</td>
+                <td class="no">–</td>
+                <td class="us">✓</td>
+              </tr>
+              <tr>
+                <th scope="row">OCR (membaca teks)</th>
+                <td>✓</td>
+                <td class="no">–</td>
+                <td class="no">–</td>
+                <td>✓</td>
+                <td class="us">✓</td>
+              </tr>
+              <tr>
+                <th scope="row">Kalkulasi uang</th>
+                <td class="no">–</td>
+                <td class="no">–</td>
+                <td>✓</td>
+                <td class="no">–</td>
+                <td class="us">✓</td>
+              </tr>
+              <tr>
+                <th scope="row">Perintah/percakapan suara</th>
+                <td>✓</td>
+                <td>✓</td>
+                <td class="no">–</td>
+                <td class="no">–</td>
+                <td class="us">✓</td>
+              </tr>
+              <tr>
+                <th scope="row">Keluaran suara</th>
+                <td>✓</td>
+                <td>✓</td>
+                <td>✓</td>
+                <td>✓</td>
+                <td class="us">✓</td>
+              </tr>
+              <tr>
+                <th scope="row">Dukungan bahasa Indonesia</th>
+                <td class="no">–</td>
+                <td class="no">–</td>
+                <td class="no">–</td>
+                <td class="no">–</td>
+                <td class="us">✓</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ TEKNOLOGI YANG DIGUNAKAN ============ -->
+      <section class="tech" id="technology" data-anim="technology">
+        <div class="tech__head">
+          <h2>Teknologi di Balik Lentera</h2>
+          <p class="tech__sub">
+            Perangkat keras menangkap kondisi lingkungan sekitar, lalu perangkat
+            lunak mengolahnya menjadi panduan suara yang mudah diakses.
+          </p>
+        </div>
+
+        <div class="tech__grid">
+          <article class="tech__panel">
+            <header class="tech__panel-head">
+              <h3>Perangkat Keras</h3>
+              <p>Komponen utama pada rancangan kacamata pintar</p>
+            </header>
+    <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+            <ul class="tech__list">
+              <li class="tech__item">
+                <span class="tech__icon" aria-hidden="true"><img src="https://cdn.simpleicons.org/raspberrypi/A22846" alt="" width="22" height="22" loading="lazy" /></span>
+                <div>
+                  <h4>Raspberry Pi 4/5</h4>
+                  <p>Unit pemroses utama yang menjalankan seluruh program dalam satu perangkat.</p>
+                </div>
+              </li>
+              <li class="tech__item">
+                <span class="tech__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                </span>
+                <div>
+                  <h4>Pi Camera</h4>
+                  <p>Menangkap gambar lingkungan di depan pengguna secara langsung.</p>
+                </div>
+              </li>
+              <li class="tech__item">
+                <span class="tech__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                </span>
+                <div>
+                  <h4>Mikrofon</h4>
+                  <p>Menerima perintah suara langsung dari pengguna.</p>
+                </div>
+              </li>
+              <li class="tech__item">
+                <span class="tech__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                </span>
+                <div>
+                  <h4>Speaker / Earphone</h4>
+                  <p>Menyampaikan peringatan rintangan dan panduan arah melalui audio.</p>
+                </div>
+              </li>
+              <li class="tech__item">
+                <span class="tech__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="18" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/><line x1="6" y1="11" x2="6" y2="13"/><line x1="10" y1="11" x2="10" y2="13"/></svg>
+                </span>
+                <div>
+                  <h4>Baterai (Power Bank)</h4>
+                  <p>Sumber daya portabel dengan indikator kapasitas baterai berbasis suara.</p>
+                </div>
+              </li>
+              <li class="tech__item">
+                <span class="tech__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/></svg>
+                </span>
+                <div>
+                  <h4>Tombol Fisik</h4>
+                  <p>Menyalakan perangkat dan mengaktifkan Mode Darurat.</p>
+                </div>
+              </li>
+              <li class="tech__item">
+                <span class="tech__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="14" r="4"/><circle cx="18" cy="14" r="4"/><line x1="10" y1="14" x2="14" y2="14"/></svg>
+                </span>
+                <div>
+                  <h4>Frame Kacamata</h4>
+                  <p>Rangka ergonomis tempat pemasangan seluruh komponen.</p>
+                </div>
+              </li>
+            </ul>
+          </article>
+
+          <article class="tech__panel">
+            <header class="tech__panel-head">
+              <h3>Perangkat Lunak</h3>
+              <p>Teknologi pengolah gambar, teks, dan suara</p>
+            </header>
+    <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+            <ul class="tech__list">
+              <li class="tech__item">
+                <span class="tech__icon" aria-hidden="true"><img src="https://cdn.simpleicons.org/python/3776AB" alt="" width="22" height="22" loading="lazy" /></span>
+                <div>
+                  <h4>Python</h4>
+                  <p>Bahasa pemrograman utama untuk seluruh sistem perangkat.</p>
+                </div>
+              </li>
+              <li class="tech__item">
+                <span class="tech__icon" aria-hidden="true"><img src="https://cdn.simpleicons.org/opencv/5C3EE8" alt="" width="22" height="22" loading="lazy" /></span>
+                <div>
+                  <h4>OpenCV</h4>
+                  <p>Mengolah dan menyiapkan tangkapan gambar dari kamera.</p>
+                </div>
+              </li>
+              <li class="tech__item">
+                <span class="tech__icon" aria-hidden="true"><img src="https://cdn.simpleicons.org/ultralytics/111F68" alt="" width="22" height="22" loading="lazy" /></span>
+                <div>
+                  <h4>YOLO (Versi Nano)</h4>
+                  <p>Mendeteksi rintangan, tangga, dan objek tujuan secara real-time.</p>
+                </div>
+              </li>
+              <li class="tech__item">
+                <span class="tech__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+                </span>
+                <div>
+                  <h4>OCR</h4>
+                  <p>Membaca papan nama, rambu, label produk, dan menu makanan.</p>
+                </div>
+              </li>
+              <li class="tech__item">
+                <span class="tech__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h2l2-5 4 10 3-7 2 2h5"/></svg>
+                </span>
+                <div>
+                  <h4>Speech Recognition</h4>
+                  <p>Mengenali perintah suara pengguna dalam Bahasa Indonesia.</p>
+                </div>
+              </li>
+              <li class="tech__item">
+                <span class="tech__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                </span>
+                <div>
+                  <h4>Text-to-Speech (TTS)</h4>
+                  <p>Mengubah hasil deteksi menjadi instruksi suara yang jelas.</p>
+                </div>
+              </li>
+              <li class="tech__item">
+                <span class="tech__icon" aria-hidden="true"><img src="https://cdn.simpleicons.org/googlegemini/4285F4" alt="" width="22" height="22" loading="lazy" /></span>
+                <div>
+                  <h4>AI</h4>
+                  <p>Memproses dan mendeskripsikan informasi lingkungan sekitar.</p>
+                </div>
+              </li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============ CONTACT ============ -->
+      <section class="contact" id="contact" aria-labelledby="contact-title">
+        <div class="contact__head">
+          <h2 id="contact-title">Hubungi Tim Lentera</h2>
+          <p class="contact__sub">
+            Punya pertanyaan seputar riset, uji coba perangkat, atau kolaborasi?
+            Kirimkan pesan langsung kepada kami.
+          </p>
+        </div>
+
+        <div class="contact__grid">
+          <aside class="contact__card contact__info" aria-label="Informasi Kontak">
+            <h3>Informasi Kontak</h3>
+            <dl class="contact__list">
+              <div class="contact__item">
+                <dt>Email</dt>
+                <dd>
+                  <a href="mailto:tim.lentera@lenteravision.id"
+                    >tim.lentera@lenteravision.id</a
+                  >
+                </dd>
+              </div>
+              <div class="contact__item">
+                <dt>Institusi</dt>
+                <dd>
+                  Politeknik Elektronika Negeri Surabaya — Program Studi
+                  Teknologi Rekayasa Internet
+                </dd>
+              </div>
+              <div class="contact__item">
+                <dt>Fokus Proyek</dt>
+                <dd>Kacamata Pintar &amp; Asisten Navigasi Tunanetra</dd>
+              </div>
+              <div class="contact__item">
+                <dt>Kolaborasi</dt>
+                <dd>
+                  Uji coba prototipe, riset aksesibilitas, dan kemitraan
+                  komunitas
+                </dd>
+              </div>
+            </dl>
+          </aside>
+
+          <form class="contact__card contact__form" id="contactForm">
+            <div class="contact__field">
+              <label for="contact-name">Nama</label>
+              <input
+                id="contact-name"
+                name="name"
+                type="text"
+                placeholder="Nama lengkap Anda"
+                autocomplete="name"
+                required
+              />
+            </div>
+
+            <div class="contact__field">
+              <label for="contact-email">Email</label>
+              <input
+                id="contact-email"
+                name="email"
+                type="email"
+                placeholder="nama@email.com"
+                autocomplete="email"
+                required
+              />
+            </div>
+
+            <div class="contact__field">
+              <label for="contact-message">Pesan</label>
+              <textarea
+                id="contact-message"
+                name="message"
+                rows="4"
+                placeholder="Tuliskan pertanyaan atau masukan Anda…"
+                required
+              ></textarea>
+            </div>
+
+            <div class="contact__actions">
+              <button type="submit" class="contact__submit">Kirim Pesan</button>
+              <p
+                class="contact__status"
+                id="contactStatus"
+                role="status"
+                aria-live="polite"
+                hidden
+              ></p>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <!-- ============ FOOTER ============ -->
+    <footer class="footer">
+      <div class="footer__inner">
+        <div class="footer__col">
+          <h2>Kelompok 4</h2>
+          <ul class="footer__members">
+            <li class="footer__member">
+              <span>Rifqi Aunur Rahman &middot; Programmer</span>
+              <a class="footer__linkedin" href="https://www.linkedin.com/in/rifqi-aunur-rahman-055aa031a" target="_blank" rel="noopener noreferrer" aria-label="Profil LinkedIn Rifqi Aunur Rahman"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z"/></svg></a>
+            </li>
+            <li class="footer__member">
+              <span>Apta Nayottama &middot; Programmer</span>
+              <a class="footer__linkedin" href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer" aria-label="Profil LinkedIn Apta Nayottama"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z"/></svg></a>
+            </li>
+            <li class="footer__member">
+              <span>Tania Zahra Maharani &middot; UI UX</span>
+              <a class="footer__linkedin" href="https://www.linkedin.com/in/tania-zahra-maharani-93a347265/" target="_blank" rel="noopener noreferrer" aria-label="Profil LinkedIn Tania Zahra Maharani"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z"/></svg></a>
+            </li>
+            <li class="footer__member">
+              <span>Najwa Widianing Tyas &middot; Project Manager</span>
+              <a class="footer__linkedin" href="https://www.linkedin.com/in/najwa-widianing-tyas-53b341336/" target="_blank" rel="noopener noreferrer" aria-label="Profil LinkedIn Najwa Widianing Tyas"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z"/></svg></a>
+            </li>
+            <li class="footer__member">
+              <span>Muhammad Hilfi Alwafi &middot; Public Speaking</span>
+              <a class="footer__linkedin" href="https://www.linkedin.com/in/muhammad-hilfi-a84528451/" target="_blank" rel="noopener noreferrer" aria-label="Profil LinkedIn Muhammad Hilfi Alwafi"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z"/></svg></a>
+            </li>
+          </ul>
+        </div>
+        <div class="footer__divider" aria-hidden="true"></div>
+        <div class="footer__col footer__about">
+          <h2>Tentang Lentera</h2>
+          <p>Lentera hadir untuk membantu penyandang tunanetra bergerak lebih mandiri dan aman melalui kacamata pintar dengan deteksi rintangan real-time, pembacaan teks dan uang, serta panduan suara berbasis GPS.</p>
+          <p class="footer__org">Dikembangkan oleh Mahasiswa Program Studi Teknologi Rekayasa Internet, Politeknik Elektronika Negeri Surabaya.</p>
+        </div>
+      </div>
+    </footer>
+
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        }
+      }
+    </script>
+    <script type="module" src="three-scene.js"></script>
+    <script type="module">
+      import * as THREE from "three";
+      import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+      import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+      import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+
+      const wadah = document.getElementById("viewer");
+      if (wadah) {
+        const renderer = new THREE.WebGLRenderer({
+          antialias: true,
+          alpha: true,
+        });
+        renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        wadah.prepend(renderer.domElement);
+
+        const scene = new THREE.Scene();
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        scene.environment = pmrem.fromScene(
+          new RoomEnvironment(),
+          0.04,
+        ).texture;
+        const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
+        const lampu = new THREE.DirectionalLight(0xffffff, 1.5);
+        lampu.position.set(3, 5, 4);
+        scene.add(lampu);
+
+        // ---------- Model 3D Kacamata (.glb) ----------
+        const kacamata = new THREE.Group();
+        const anchorA = new THREE.Object3D();
+        anchorA.position.set(-2.48, 0.36, 0.08);
+        const anchorB = new THREE.Object3D();
+        anchorB.position.set(2.48, 0.36, 0.08);
+        kacamata.add(anchorA, anchorB);
+        scene.add(kacamata);
+
+        const bingkai = new THREE.MeshPhysicalMaterial({
+          color: "#14213d",
+          roughness: 0.22,
+          clearcoat: 1,
+          clearcoatRoughness: 0.1,
+        });
+
+        new GLTFLoader().load(
+          "./assets/kacamata.glb",
+          (gltf) => {
+            const model = gltf.scene;
+            const box = new THREE.Box3().setFromObject(model);
+            const size = box.getSize(new THREE.Vector3());
+            const center = box.getCenter(new THREE.Vector3());
+            const maxDim = Math.max(size.x, size.y, size.z) || 1;
+            const scale = 5.2 / maxDim;
+            model.scale.setScalar(scale);
+            model.position.sub(center.multiplyScalar(scale));
+            kacamata.add(model);
+          },
+          undefined,
+          (err) => console.error("Gagal memuat kacamata.glb:", err)
+        );
+
+        // ---------- Kontrol ----------
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.enablePan = false;
+        controls.autoRotate = true;
+        controls.autoRotateSpeed = 2;
+
+        let jarak = 12;
+        function posisiAwal() {
+          camera.position.set(0.55, 0.28, 0.79).setLength(jarak);
+          controls.target.set(0, 0, 0);
+          controls.update();
+        }
+
+        function ubahUkuran() {
+          const w = wadah.clientWidth,
+            h = wadah.clientHeight;
+          if (!w || !h) return;
+          renderer.setSize(w, h);
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          jarak = 12 * Math.max(1, 1.3 / camera.aspect);
+          controls.minDistance = jarak * 0.55;
+          controls.maxDistance = jarak * 1.7;
+          camera.position.setLength(jarak);
+        }
+
+        posisiAwal();
+        new ResizeObserver(ubahUkuran).observe(wadah);
+        ubahUkuran();
+        posisiAwal();
+
+        const tombolWarna = wadah.querySelectorAll(".warna");
+        tombolWarna.forEach((b) =>
+          b.addEventListener("click", () => {
+            bingkai.color.set(b.dataset.warna);
+            tombolWarna.forEach((btn) =>
+              btn.classList.toggle("is-active", btn === b),
+            );
+          }),
+        );
+
+        const tombolPutar = document.getElementById("putar");
+        tombolPutar.addEventListener("click", () => {
+          controls.autoRotate = !controls.autoRotate;
+          tombolPutar.textContent = controls.autoRotate ? "Jeda" : "Putar";
+        });
+        document.getElementById("reset").addEventListener("click", posisiAwal);
+
+        const glassesHost = wadah.closest(".glasses");
+        const vA = new THREE.Vector3();
+        const vB = new THREE.Vector3();
+
+        function updateCalloutPins() {
+          if (!glassesHost || window.innerWidth <= 960) return;
+          const gW = glassesHost.clientWidth;
+          const gH = glassesHost.clientHeight;
+          const vW = wadah.clientWidth;
+          const vH = wadah.clientHeight;
+          if (!gW || !gH || !vW || !vH) return;
+
+          const offX = wadah.offsetLeft;
+          const offY = wadah.offsetTop;
+
+          anchorA.getWorldPosition(vA).project(camera);
+          anchorB.getWorldPosition(vB).project(camera);
+
+          const pA = {
+            x: offX + (vA.x * 0.5 + 0.5) * vW,
+            y: offY + (-vA.y * 0.5 + 0.5) * vH,
+          };
+          const pB = {
+            x: offX + (vB.x * 0.5 + 0.5) * vW,
+            y: offY + (-vB.y * 0.5 + 0.5) * vH,
+          };
+
+          const leftPt = pA.x <= pB.x ? pA : pB;
+          const rightPt = pA.x <= pB.x ? pB : pA;
+
+          const lx = Math.max(252, Math.min(gW * 0.43, leftPt.x));
+          const ly = Math.max(gH * 0.24, Math.min(gH * 0.72, leftPt.y));
+          const rx = Math.min(gW - 276, Math.max(gW * 0.57, rightPt.x));
+          const ry = Math.max(gH * 0.24, Math.min(gH * 0.72, rightPt.y));
+
+          glassesHost.style.setProperty("--pin-lx", `${lx.toFixed(1)}px`);
+          glassesHost.style.setProperty("--pin-ly", `${ly.toFixed(1)}px`);
+          glassesHost.style.setProperty("--pin-rx", `${rx.toFixed(1)}px`);
+          glassesHost.style.setProperty("--pin-ry", `${ry.toFixed(1)}px`);
+        }
+
+        renderer.setAnimationLoop(() => {
+          controls.update();
+          renderer.render(scene, camera);
+          updateCalloutPins();
+        });
+      }
+    </script>
+    <script>
+      (() => {
+        const stageBox = document.getElementById("three-stage");
+        const reduceMotion = window.matchMedia(
+          "(prefers-reduced-motion: reduce)",
+        ).matches;
+
+        if (stageBox) {
+          if (reduceMotion || !("IntersectionObserver" in window)) {
+            stageBox.classList.add("is-revealed");
+          } else {
+            stageBox.classList.add("stage--ready");
+            const revealObserver = new IntersectionObserver(
+              (entries, observer) => {
+                entries.forEach((entry) => {
+                  if (entry.isIntersecting) {
+                    stageBox.classList.add("is-revealed");
+                    observer.unobserve(entry.target);
+                  }
+                });
+              },
+              { threshold: 0.2, rootMargin: "0px 0px -40px 0px" },
+            );
+            revealObserver.observe(stageBox);
+          }
+        }
+
+        const chips = Array.from(document.querySelectorAll(".stage .chip"));
+        const closeAll = (except = null) => {
+          chips.forEach((chip) => {
+            if (chip !== except) {
+              chip.classList.remove("is-open");
+              const btn = chip.querySelector(".chip__btn");
+              if (btn) btn.setAttribute("aria-expanded", "false");
+            }
+          });
+        };
+
+        chips.forEach((chip) => {
+          const btn = chip.querySelector(".chip__btn");
+          if (!btn) return;
+
+          btn.addEventListener("click", (event) => {
+            event.stopPropagation();
+            const willOpen = !chip.classList.contains("is-open");
+            closeAll(willOpen ? chip : null);
+            chip.classList.toggle("is-open", willOpen);
+            btn.setAttribute("aria-expanded", String(willOpen));
+          });
+
+          chip.addEventListener("mouseleave", () => {
+            if (
+              window.matchMedia("(hover: hover)").matches &&
+              chip.classList.contains("is-open")
+            ) {
+              chip.classList.remove("is-open");
+              btn.setAttribute("aria-expanded", "false");
+            }
+          });
+        });
+
+        document.addEventListener("click", (event) => {
+          if (!event.target.closest(".stage .chip")) {
+            closeAll();
+          }
+        });
+
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape") {
+            closeAll();
+          }
+        });
+      })();
+    </script>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+    ></script>
+    <script type="module" src="camera-assistant.js"></script>
+    <script src="accessibility.js" defer></script>
+    <script>
+      (() => {
+        const form = document.getElementById("contactForm");
+        const status = document.getElementById("contactStatus");
+        if (!form || !status) return;
+
+        form.addEventListener("submit", (event) => {
+          event.preventDefault();
+          const name = form.elements.name?.value.trim() || "Sahabat Lentera";
+          status.textContent = `Terima kasih, ${name}. Pesan Anda telah dicatat oleh tim Lentera.`;
+          status.hidden = false;
+          form.reset();
+        });
+      })();
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js" defer></script>
+    <script>
+      window.addEventListener("DOMContentLoaded", () => {
+        const progressBar = document.getElementById("scrollProgress");
+        const updateProgress = () => {
+          if (!progressBar) return;
+          const max = document.documentElement.scrollHeight - window.innerHeight;
+          const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+          progressBar.style.transform = `scaleX(${ratio})`;
+        };
+        window.addEventListener("scroll", updateProgress, { passive: true });
+        updateProgress();
+
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+        if (window.Lenis) {
+          const lenis = new Lenis({
+            duration: 1.05,
+            smoothWheel: true,
+            wheelMultiplier: 0.95,
+          });
+
+          if (window.gsap && window.ScrollTrigger) {
+            lenis.on("scroll", ScrollTrigger.update);
+            gsap.ticker.add((time) => lenis.raf(time * 1000));
+            gsap.ticker.lagSmoothing(0);
+          } else {
+            const raf = (time) => {
+              lenis.raf(time);
+              requestAnimationFrame(raf);
+            };
+            requestAnimationFrame(raf);
+          }
+        }
+
+        if (window.gsap && window.ScrollTrigger) {
+          gsap.registerPlugin(ScrollTrigger);
+          gsap.utils.toArray(".stat, .tech__panel, .contact__card").forEach((el) => {
+            gsap.from(el, {
+              opacity: 0,
+              y: 22,
+              duration: 0.65,
+              ease: "power2.out",
+              clearProps: "transform,opacity",
+              scrollTrigger: {
+                trigger: el,
+                start: "top 88%",
+                once: true,
+              },
+            });
+          });
+        }
+      });
+    </script>
+  </body>
+</html>
